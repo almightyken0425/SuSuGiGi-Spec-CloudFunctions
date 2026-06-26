@@ -13,6 +13,7 @@
   - `original_transaction_id`: String | Null - Nullable, Index, Apple 原始交易編號，續訂沿用同一值
   - `environment`: String - Not Null, 收據環境，Sandbox 或 Production
   - `status`: String - Not Null, 授權狀態，active、grace_period、billing_retry、expired、refunded、revoked 之一
+  - `apple_signed_date`: Number | Null, Unix Timestamp ms - Nullable, Apple 對本次授權事件簽章的時間，作亂序覆寫防護的排序鍵；無從取得時為 Null
   - `updated_on`: Number, Unix Timestamp ms - Not Null, 伺服器最後更新此文件的時間
 
 **與 no2_accounting_app PremiumContext 的關係**: client 讀取本文件判定授權落點。

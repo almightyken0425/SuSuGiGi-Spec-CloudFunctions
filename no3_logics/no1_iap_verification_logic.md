@@ -20,11 +20,16 @@
     - 取呼叫者的 Auth UID
     - 驗證傳入交易的 Apple 簽章，取得解碼後交易
     - 向 Apple 查詢該交易對應的訂閱狀態
-    - 依 deriveEntitlement 推定要寫入的授權
-    - 將授權寫入該 UID 的 Entitlement
-    - 以原始交易編號寫入 TransactionIndex，對應該 UID
+    - **IF** 查無該交易對應的訂閱狀態:
+      - 拒絕請求，不寫入授權
+    - **ELSE:**
+      - 依 deriveEntitlement 推定要寫入的授權
+      - 依 writeEntitlement 將授權寫入該 UID 的 Entitlement
+      - 以原始交易編號寫入 TransactionIndex，對應該 UID
 - **回傳:**
   - 寫入後的訂閱等級與到期日
+- **理由:**
+  - 查無對應訂閱狀態時無法確認授權真相，拒絕請求由 client 重試，不臆測為有效訂閱
 
 ---
 
@@ -40,11 +45,15 @@
     - 結束，不更新
   - **ELSE:**
     - 向 Apple 查詢該交易對應的最新訂閱狀態
-    - 依 deriveEntitlement 推定要寫入的授權
-    - 更新該 UID 的 Entitlement
+    - **IF** 查無該交易對應的訂閱狀態 且 通知非退款或撤銷:
+      - 結束，不更新
+    - **ELSE:**
+      - 依 deriveEntitlement 推定要寫入的授權
+      - 依 writeEntitlement 更新該 UID 的 Entitlement
 - **理由:**
   - 通知不帶使用者識別，靠 TransactionIndex 歸戶
   - 退款、撤銷、續訂、寬限期皆經同一路徑重算授權
+  - 查無對應訂閱狀態時，退款或撤銷仍依旗標重算降級；其餘狀態不確定則不更新，避免拿無關訂閱誤降已付費使用者
 
 ---
 
@@ -64,3 +73,22 @@
 - **理由:**
   - 寬限期內 Apple 仍視為訂閱中，維持付費等級避免誤降已付費使用者
   - 退款與撤銷即時降為 LEVEL_0
+
+---
+
+## writeEntitlement 寫入授權
+
+- 將推定後的授權寫入該 UID 的 Entitlement，並守亂序覆寫防護
+- **性質:**
+  - 非同步執行，讀後寫須具單一性，避免併發競態
+- **輸入:**
+  - 推定後的授權、收據環境、原始交易編號、本次事件的 Apple 簽章時間
+- **執行:**
+  - 讀取該 UID 已存的 Entitlement
+  - **IF** 本次事件的 Apple 簽章時間早於已存的 apple_signed_date:
+    - 略過寫入，保留較新狀態
+  - **ELSE:**
+    - 寫入授權；本次 Apple 簽章時間已知時一併記入 apple_signed_date
+- **理由:**
+  - App Store Server Notifications 可能亂序到達，以 Apple 簽章時間為序，較舊事件晚到不得覆寫較新授權
+  - 簽章時間無從取得時不寫 apple_signed_date，避免抹除既有排序鍵而失去防護
