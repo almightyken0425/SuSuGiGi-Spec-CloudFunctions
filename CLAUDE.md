@@ -4,19 +4,19 @@
 
 後端職責：IAP 收據驗證、App Store Server Notifications 處理、寫 entitlement 進 Firestore。
 
-## 四層 git 配對
+## 多層 git 配對
 
 - **頂層 Product git：**
     - 位於 `../../`
-    - 管理決策框架的上游四層
+    - 管理決策框架的上游各層
 - **對側 Module Design git：**
     - 尚無
     - 後端無 UI，無設計工件
 - **本 Module Spec git：**
     - 即本 repo
-    - 位於 Product git 的 `no4_product_specs/no3_cloud_functions/`
+    - 位於 Product git 的 `no3_product_specs/no3_cloud_functions/`
 - **對側 Module Impl git：**
-    - 位於 Product git 的 `no6_product_development/no3_cloud_functions/`
+    - 位於 Product git 的 `no5_product_development/no3_cloud_functions/`
     - Node.js 與 TypeScript 的 Firebase Cloud Functions
 
 完整路徑與配對表由 `decision_framework_router` skill 的 `products_registry.md` 維護。
