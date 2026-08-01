@@ -2,7 +2,7 @@
 
 本 repo 為 SuSuGiGi 產品的 **Module Spec git**，module_id 為 `no3_cloud_functions`，承載 Cloud Functions 後端的行為規格。
 
-後端職責：IAP 收據驗證、App Store Server Notifications 處理、寫 entitlement 進 Firestore。
+後端職責：IAP 收據驗證、App Store Server Notifications 處理、寫 entitlement 進 Firestore、帳號刪除。
 
 ## 多層 git 配對
 
@@ -44,7 +44,7 @@ Spec 變動時須檢查對應的 Impl 實作與上游 Product Map。本 module �
 
 ### Impl git 對側
 
-- 邏輯對應：`no3_logics/<X>.md` 對應 Impl 的 `functions/src/`，承載收據驗證、ASSN webhook、entitlement 寫入
+- 邏輯對應：`no3_logics/<X>.md` 對應 Impl 的 `functions/src/`，承載收據驗證、ASSN webhook、entitlement 寫入、帳號刪除
 - 資料模型對應：`no1_data_models/<X>.md` 對應寫進 Cloud Firestore 的 entitlement 文件形狀，以 uid 為 key
 
 ### 上游 Product git
